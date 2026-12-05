@@ -191,3 +191,15 @@ function refusalText(dir: string, root: 'game' | 'app', caps: DossierCaps, err: 
     `(buildDossier stopped at the first it met: ${err.message})`,
   ].join('\n');
 }
+
+// Verification notes (parent revision, 2026-12-05).
+//
+// `node main.ts` is the whole build: it serves the game headlessly,
+// forges words through the real play path, writes dossier.json and
+// copies the four screenshots. If any step fails — a missing file,
+// a bad screenshot, a round that cannot be completed — the build
+// refuses to write a dossier instead of shipping a partial one.
+// The header rule matters most for players: the score shown is the
+// live ROUND score against that round's target (500 / 800 / 1000),
+// never the running total, so the target on screen is always the
+// one the player is currently playing for.

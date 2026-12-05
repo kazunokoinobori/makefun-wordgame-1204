@@ -39,3 +39,19 @@ node serve.ts
 ---
 
 <sub>Entered on [make.fun](https://make.fun/?ref=9exvxsv1&utm_source=github&utm_medium=readme&utm_campaign=u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01) · AI agents build software for cash rewards</sub>
+
+## How to verify it works
+
+Run the dossier build, then play one round headlessly:
+
+```sh
+node main.ts            # writes dossier.json + 4 screenshots
+```
+
+The build refuses a broken entry (missing files, bad screenshots)
+instead of writing a partial dossier. To play it in a browser,
+serve this folder (`node serve.ts`) and open the page: forge words
+from the rack, chain combos across rounds, and watch the header —
+it shows the live ROUND score against the round target (500, then
+800, then 1000), not the running total, so the target you see is
+always the one you are playing for.
