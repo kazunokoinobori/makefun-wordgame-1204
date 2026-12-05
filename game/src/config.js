@@ -1,25 +1,25 @@
-// LETTERFORGE tuning: one small, complete word game.
-// 90 seconds a round, 3 rounds, escalating targets. A forged word
-// scores (length - 2)^2 * 10, times the chain multiplier. A word
-// that shares at least one letter with the word forged just before
-// it extends the chain (x2, x3, x4, x5 max); a word sharing none
-// resets the chain to x1. Forged letters melt away and fresh ones
-// drop in, so the rack always holds RACK_SIZE tiles.
-export const RACK_SIZE = 7;
-export const ROUND_SECONDS = 90;
-export const MIN_WORD = 3;
-export const MAX_WORD = 8;
-export const ROUNDS = [
-  { target: 500, label: 'ROUND 1' },
-  { target: 800, label: 'ROUND 2' },
-  { target: 1000, label: 'ROUND 3' },
-];
-export const MAX_CHAIN = 5;
+// LETTERFORGE tuning — the numbers the whole game runs on.
+// A round lasts 90 seconds; there are 3 rounds with rising targets.
+// Forging a word pays (length - 2)^2 * 10, times the chain step. A
+// word sharing a letter with the word just forged raises the chain
+// (x2, x3, x4, x5 at most); a word sharing no letter drops it back
+// to x1. Forged letters melt and fresh ones drop in, so the rack
+// always holds RACK_SIZE tiles.
+export const RACK_SIZE = 7; // tiles dealt to the rack
+export const ROUND_SECONDS = 90; // seconds on the clock each round
+export const MIN_WORD = 3; // shortest forgeable word
+export const MAX_WORD = 8; // longest forgeable word
+export const ROUNDS = [ // label + target per round
+  { label: 'ROUND 1', target: 500 },
+  { label: 'ROUND 2', target: 800 },
+  { label: 'ROUND 3', target: 1000 },
+]; // three rounds
+export const MAX_CHAIN = 5; // highest chain multiplier
 
-// Score of one forged word at a given chain step (1 = no chain).
-export function wordScore(length, chain) {
-  const base = (length - 2) * (length - 2) * 10;
-  return base * Math.min(chain, MAX_CHAIN);
+// Points for one forged word at a given chain step (1 = no chain).
+export function wordScore(len, chainStep) {
+  const step = Math.min(chainStep, MAX_CHAIN);
+  return (len - 2) * (len - 2) * 10 * step;
 }
 
 // Letter bag, Scrabble-like frequencies: common letters turn up

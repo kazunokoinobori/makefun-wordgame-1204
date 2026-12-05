@@ -1,19 +1,20 @@
-// A tiny static server for game/ (Node 22, standard library only), so the game can be played and
-// photographed locally without a build step: `node serve.ts [--port 8123]` serves game/ on
-// http://localhost:8123. It refuses any path outside game/ and does nothing else clever — a
+// A small static server for game/ (Node 22, standard library only), so the
+// game can be played and photographed locally with no build step:
+// `node serve.ts [--port 8123]` serves game/ on http://localhost:8123.
+// It refuses any path that escapes game/ and does nothing else clever — a
 // development convenience, not a web server for the internet.
 import { createReadStream, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = resolve(fileURLToPath(new URL('./game', import.meta.url)));
-const args = process.argv.slice(2);
-const portIndex = args.indexOf('--port');
-const requested = portIndex === -1 ? 8080 : Number(args[portIndex + 1]);
-const port = Number.isInteger(requested) && requested > 0 && requested < 65536 ? requested : 8080;
+const serveRoot = resolve(fileURLToPath(new URL('./game', import.meta.url)));
+const argv = process.argv.slice(2);
+const portFlag = argv.indexOf('--port');
+const wanted = portFlag === -1 ? 8080 : Number(argv[portFlag + 1]);
+const port = Number.isInteger(wanted) && wanted > 0 && wanted < 65536 ? wanted : 8080;
 
-const MIME: Record<string, string> = {
+const mimeByExt: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8',
@@ -31,34 +32,41 @@ const MIME: Record<string, string> = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
-createServer((request, response) => {
-  const url = new URL(request.url ?? '/', 'http://localhost');
+// Turn a request path into a file under serveRoot, or null when it escapes.
+function resolveInside(requestPath: string): string | null {
+  const clean = normalize(requestPath).replace(/^(\.\.(\/|\\|$))+/, '').replace(/^[/\\]+/, '');
+  const file = join(serveRoot, clean === '' ? 'index.html' : clean);
+  if (!file.startsWith(serveRoot + sep) && file !== serveRoot) return null;
+  return file;
+}
+
+createServer((req, res) => {
+  const url = new URL(req.url ?? '/', 'http://localhost');
   let pathname: string;
   try {
     pathname = decodeURIComponent(url.pathname);
   } catch {
-    response.writeHead(400).end('bad request');
+    res.writeHead(400).end('bad request');
     return;
   }
-  const relative = normalize(pathname).replace(/^(\.\.(\/|\\|$))+/, '').replace(/^[/\\]+/, '');
-  const file = join(root, relative === '' ? 'index.html' : relative);
-  if (!file.startsWith(root + sep) && file !== root) {
-    response.writeHead(403).end('forbidden');
+  const file = resolveInside(pathname);
+  if (file === null) {
+    res.writeHead(403).end('forbidden');
     return;
   }
-  let stat;
+  let info;
   try {
-    stat = statSync(file);
+    info = statSync(file);
   } catch {
-    response.writeHead(404).end('not found');
+    res.writeHead(404).end('not found');
     return;
   }
-  if (!stat.isFile()) {
-    response.writeHead(404).end('not found');
+  if (!info.isFile()) {
+    res.writeHead(404).end('not found');
     return;
   }
-  response.writeHead(200, { 'content-type': MIME[extname(file)] ?? 'application/octet-stream' });
-  createReadStream(file).pipe(response);
+  res.writeHead(200, { 'content-type': mimeByExt[extname(file)] ?? 'application/octet-stream' });
+  createReadStream(file).pipe(res);
 }).listen(port, () => {
   console.log(`LETTERFORGE on http://localhost:${port}`);
 });

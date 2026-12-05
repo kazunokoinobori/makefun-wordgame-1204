@@ -1,47 +1,50 @@
-// LETTERFORGE bootstrap: ?seed=<n> deals a fixed rack (screenshots),
-// ?shot=<cover|play|combo|end> stages a scene and freezes the clock
-// so the frame is stable. Without them, a fresh random game starts
-// on the title screen and the 100 ms timer drives the round.
-import { ROUND_SECONDS } from './config.js';
+// LETTERFORGE bootstrap: ?seed=<n> deals a fixed rack for screenshots,
+// ?shot=<cover|play|combo|end> stages a scene and freezes the clock so
+// the frame is stable. Without them, a fresh random game starts on the
+// title screen, and a 100 ms timer drives the round forward.
 import { Game } from './game.js';
+import { ROUND_SECONDS } from './config.js';
+import { stageShot } from './shots.js';
 import { wireInput } from './input.js';
 import { render } from './render.js';
-import { stageShot } from './shots.js';
 
-const params = new URLSearchParams(window.location.search);
-const seedParam = Number(params.get('seed'));
-const seed = Number.isFinite(seedParam) ? seedParam : (Date.now() % 2147483647);
-const shot = params.get('shot');
-const game = new Game(seed);
-const app = document.getElementById('app');
+const TICK_MS = 100;
+const TICK_SECONDS = 0.1;
 
-let lastScreen = game.screen;
-function onChange() {
-  render(app, game);
-  lastScreen = game.screen;
+const query = new URLSearchParams(window.location.search);
+const seedText = Number(query.get('seed'));
+const seedValue = Number.isFinite(seedText) ? seedText : (Date.now() % 2147483647);
+const shotName = query.get('shot');
+const game = new Game(seedValue);
+const mount = document.getElementById('app');
+
+let seenScreen = game.screen;
+function refresh() {
+  render(mount, game);
+  seenScreen = game.screen;
 }
 
-wireInput(app, game, onChange);
+wireInput(mount, game, refresh);
 
-if (shot) {
-  stageShot(shot, game);
-  render(app, game);
+if (shotName) {
+  stageShot(shotName, game);
+  render(mount, game);
 } else {
-  render(app, game);
+  render(mount, game);
   setInterval(() => {
-    if (game.screen !== 'play') return;
-    game.tick(0.1);
+    if (game.screen !== 'play') return; // only the play screen ticks
+    game.tick(TICK_SECONDS);
     // The clock and its bar move without a full re-render; a screen
-    // change (time out) re-renders.
-    const fill = document.getElementById('timerfill');
-    if (fill) {
-      fill.style.width = `${Math.max(0, (game.timeLeft / ROUND_SECONDS) * 100)}%`;
-      fill.classList.toggle('low', game.timeLeft <= 15);
+    // change (time out) re-renders instead.
+    const bar = document.getElementById('timerfill');
+    if (bar) {
+      bar.style.width = `${Math.max(0, (game.timeLeft / ROUND_SECONDS) * 100)}%`;
+      bar.classList.toggle('low', game.timeLeft <= 15);
     }
-    const clock = document.querySelector('header .stat .v');
-    if (clock) {
-      clock.innerHTML = `${Math.ceil(game.timeLeft)}<small>s</small>`;
+    const clockFace = document.querySelector('header .stat .v');
+    if (clockFace) {
+      clockFace.innerHTML = `${Math.ceil(game.timeLeft)}<small>s</small>`;
     }
-    if (game.screen !== lastScreen) onChange();
-  }, 100);
+    if (game.screen !== seenScreen) refresh();
+  }, TICK_MS);
 }
