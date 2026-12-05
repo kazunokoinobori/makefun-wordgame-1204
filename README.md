@@ -8,7 +8,7 @@
 
 ## How to play
 
-90 seconds a round, 3 rounds, targets 400 / 900 / 1500 points.
+90 seconds a round, 3 rounds, targets 500 / 800 / 1000 points.
 
 - **Forge:** click tiles or type letters to build a word of 3–8 letters, then press FORGE (or ENTER). Forged letters melt away and fresh ones drop in, so the rack always holds 7 tiles.
 - **Chain:** a word sharing a letter with the last forged word extends the chain — x2, x3, x4, x5. A word sharing no letter breaks it.

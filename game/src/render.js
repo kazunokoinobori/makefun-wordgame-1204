@@ -17,7 +17,8 @@ export function render(app, game) {
       <div class="tag">forge words &middot; chain letters &middot; beat the clock</div>
       <div class="spacer"></div>
       <div class="stat"><div class="k">${esc(game.round.label)}</div><div class="v">${Math.ceil(game.timeLeft)}<small>s</small></div></div>
-      <div class="stat"><div class="k">SCORE</div><div class="v">${game.totalScore}<small> / ${game.target}</small></div></div>
+      <div class="stat"><div class="k">ROUND SCORE</div><div class="v">${game.roundScore}<small> / ${game.target}</small></div></div>
+      <div class="stat"><div class="k">TOTAL</div><div class="v">${game.totalScore}</div></div>
     </header>
     <div id="timerbar"><div id="timerfill" class="${low ? 'low' : ''}" style="width:${pct}%"></div></div>`;
 

@@ -10,9 +10,9 @@ export const ROUND_SECONDS = 90;
 export const MIN_WORD = 3;
 export const MAX_WORD = 8;
 export const ROUNDS = [
-  { target: 400, label: 'ROUND 1' },
-  { target: 900, label: 'ROUND 2' },
-  { target: 1500, label: 'ROUND 3' },
+  { target: 500, label: 'ROUND 1' },
+  { target: 800, label: 'ROUND 2' },
+  { target: 1000, label: 'ROUND 3' },
 ];
 export const MAX_CHAIN = 5;
 
